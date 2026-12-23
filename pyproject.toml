@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "joint-selector"
+version = "1.0.0"
+description = "Cross-brand robot joint-module screening tool (library, CLI, web demo, MCP server)"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT (code); CC BY 4.0 (data)" }
+authors = [{ name = "EmboParts", email = "sales@emboparts.com" }]
+keywords = ["robotics", "joint-module", "harmonic-drive", "planetary", "torque", "mcp", "sizing"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering",
+]
+
+[project.urls]
+Homepage = "https://emboparts.com/joint-modules/selector/"
+Source = "https://github.com/emboparts/joint-module-selector"
+Data = "https://github.com/emboparts/emboparts-specs"
+
+[project.scripts]
+joint-selector = "joint_selector.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+joint_selector = ["../data/joint-modules.csv"]

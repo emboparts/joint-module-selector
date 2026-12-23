@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Joint Module Selector — open-source screening tool</title>
+<meta name="description" content="Cross-brand robot joint-module screening tool. Enter an arm duty and shortlist harmonic / planetary modules by torque margin. Data from EmboParts, CC BY 4.0.">
+<style>
+:root{--ink:#12203a;--muted:#5b6879;--line:#dde3ec;--accent:#0a63d8;--accent-ink:#084da8;--bg:#f6f8fc}
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{background:#001533;color:#fff;padding:18px 0}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+header a{color:#8fc0ff;text-decoration:none}header .brand{font-weight:700;font-size:16px}header .src{font-size:12.5px;color:#9fb3cc}
+.hero{padding:30px 0 8px}.hero h1{font-size:26px;margin:0 0 8px;letter-spacing:-.02em}.hero p{margin:0 0 8px;color:var(--muted);max-width:820px}
+.pill{display:inline-block;border-radius:20px;padding:1px 10px;font-size:11px;font-weight:600;white-space:nowrap;line-height:1.7}
+.ok{background:#e8f6ee;color:#17693a}.tight{background:#fff6dd;color:#8a6200}.margin{background:#fff0e6;color:#a85213}.fail{background:#fde9e8;color:#b5221a}
+.grid{display:grid;grid-template-columns:minmax(320px,.9fr) minmax(460px,1.15fr);gap:16px;align-items:start;margin:16px 0 30px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:14px;font-weight:600;margin:0 0 14px;letter-spacing:-.01em}
+.cons{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfcfe;margin-bottom:14px}
+.crow{display:flex;align-items:center;gap:10px;padding:4px 0}.cl{flex:0 0 118px;font-size:11.5px;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}button{font:inherit;font-size:12px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:5px 10px}
+button:hover{border-color:var(--accent);color:var(--accent-ink)}button.chip.on{border-color:var(--accent);background:#eef5ff;color:var(--accent-ink);font-weight:500}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}button.primary:hover{background:var(--accent-ink);color:#fff}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-top:12px}
+label{display:block;font-size:12px;color:var(--muted)}label b{color:var(--ink);font-weight:500}label .u{font-weight:400}
+input[type=number],select{width:100%;margin-top:4px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13.5px;color:var(--ink);background:#fff}
+input[type=number]:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,99,216,.1)}
+.presets{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:6px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fcfcfc}.kpi .v{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}.kpi .l{font-size:11px;color:var(--muted);margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th{text-align:left;font-weight:500;color:var(--muted);font-size:11px;padding:0 6px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid #f0f0f0;vertical-align:middle}tr:last-child td{border-bottom:none}
+.jid{font-weight:600;white-space:nowrap}.jname{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.spec{color:var(--muted);font-size:11.5px}.spec.wrap{display:block;white-space:normal}.num{font-variant-numeric:tabular-nums}
+.bar{height:5px;background:#edf1f5;border-radius:3px;overflow:hidden;margin-top:4px;min-width:56px;max-width:100px}.bar i{display:block;height:100%;border-radius:3px}
+.mlink{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(10,99,216,.3)}
+.short{border-left:3px solid #b5221a;background:#fffafa;border-radius:0 8px 8px 0;padding:10px 12px;margin-bottom:8px}.short.warn{border-left-color:#c98a00;background:#fffdf6}
+.short .top{display:flex;justify-content:space-between;align-items:center;gap:10px}.short .t{font-size:12.5px;font-weight:600}.short .d{font-size:12px;color:var(--muted);margin-top:3px}
+.allok{border-left:3px solid #17693a;background:#f6fbf8;border-radius:0 8px 8px 0;padding:11px 12px;font-size:12.5px}
+.cands{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);display:none}.cands.open{display:block}
+.cand{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12px}.cand .m{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.actions{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.diff{font-size:12px;color:var(--muted);margin-top:10px;min-height:1.4em}
+.note{font-size:12px;color:var(--muted);line-height:1.7;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:30px}
+.note b{color:var(--ink)}.note a{color:var(--accent)}.hint{font-size:12px;color:var(--muted);margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;font-size:12px;color:var(--muted)}footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">Joint Module Selector <span style="font-weight:400;opacity:.7">/ open source</span></div>
+  <div class="src">Data <a href="https://github.com/emboparts/emboparts-specs">emboparts-specs</a> · CC BY 4.0 · <a href="https://emboparts.com">EmboParts</a></div>
+</div></header>
+
+<div class="wrap">
+<div class="hero">
+  <h1>Joint module selector</h1>
+  <p>Arms and waist only — no wheel, leg or mobile-base modules. Enter the duty of an arm and every axis is checked against <b id="nMods">—</b> catalogue joint modules from <b id="nBrands">—</b> brands. Where an axis falls short, the tool names the lightest passing module from the same brand and series first, and recomputes upstream axes. All data links lead back to <a href="https://emboparts.com/joint-modules/">emboparts.com</a>.</p>
+  <p style="font-size:12px">Screening estimate only — no collision, thermal, lifetime or control-bandwidth check. Verify against a datasheet and a sample.</p>
+</div>
+
+<div class="grid">
+  <div>
+    <div class="card">
+      <h2>1 &nbsp; Duty and build constraints</h2>
+      <div class="cons">
+        <div class="crow"><span class="cl">Gear type</span><span class="chips" data-k="gear">
+          <button class="chip on" data-v="any">Any</button><button class="chip" data-v="harmonic">Harmonic</button><button class="chip" data-v="planetary">Planetary</button></span></div>
+        <div class="crow"><span class="cl">Force control<em style="display:block;font-style:normal;font-size:10px;color:#9aa3b2">torque sensor in module</em></span><span class="chips" data-k="sensor">
+          <button class="chip on" data-v="any">Any</button><button class="chip" data-v="required">Required</button><button class="chip" data-v="none">Without</button></span></div>
+        <div class="crow"><span class="cl">Holding brake</span><span class="chips" data-k="brake">
+          <button class="chip on" data-v="any">Any</button><button class="chip" data-v="required">Required</button><button class="chip" data-v="none">Without</button></span></div>
+      </div>
+      <div class="presets" id="presets"></div>
+      <div class="fields">
+        <label>Payload at tool <b class="u">kg</b><input type="number" id="payload" step="0.1" min="0" value="4"></label>
+        <label>Reach <b class="u">m</b><input type="number" id="reach" step="0.01" min="0.1" value="0.63"></label>
+        <label>Tool speed <b class="u">m/s</b><input type="number" id="speed" step="0.1" min="0" value="0.8"></label>
+        <label>Acceleration <b class="u">m/s&sup2;</b><input type="number" id="accel" step="0.1" min="0" value="2"></label>
+        <label>Safety factor <b class="u">&times;</b><input type="number" id="sf" step="0.05" min="1" value="1.5"></label>
+        <label>Arm angle from vertical <b class="u">&deg;</b><input type="number" id="posture" step="5" min="0" max="90" value="90"></label>
+        <label>Structure mass <b class="u">&times; module mass</b><input type="number" id="structK" step="0.1" min="0" value="0.8"></label>
+        <label>Axes <b class="u">2&ndash;7</b><input type="number" id="dof" step="1" min="2" max="7" value="7"></label>
+      </div>
+      <div class="scope" style="margin-top:14px"><label for="brand">Suggest from</label><select id="brand"><option value="">All brands</option></select></div>
+    </div>
+
+    <div class="card">
+      <h2>2 &nbsp; Per-axis configuration</h2>
+      <table><thead><tr><th>Axis</th><th>Module</th><th>Rated / peak</th><th>Mass</th></tr></thead><tbody id="cfgBody"></tbody></table>
+      <p class="hint" id="libInfo"></p>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>3 &nbsp; Screening result</h2>
+      <div class="kpis">
+        <div class="kpi"><div class="v" id="kMass">&mdash;</div><div class="l" id="kMassL">Arm mass, modules + structure</div></div>
+        <div class="kpi"><div class="v" id="kWorst">&mdash;</div><div class="l">Tightest rated margin</div></div>
+        <div class="kpi"><div class="v" id="kStat" style="font-size:14px;line-height:1.5">&mdash;</div><div class="l">Verdict</div></div>
+      </div>
+      <table><thead><tr><th>Axis</th><th>Module</th><th>Required</th><th>Margin</th><th>Verdict</th></tr></thead><tbody id="resBody"></tbody></table>
+      <p class="hint" id="speedNote"></p>
+    </div>
+
+    <div class="card">
+      <h2>4 &nbsp; Weak axes and swaps</h2>
+      <div class="actions">
+        <button class="primary" id="optBtn">Replace failing axes (same brand &amp; series first)</button>
+        <button id="resetBtn">Reset</button>
+      </div>
+      <div id="shortfalls"></div>
+      <div class="diff" id="diff"></div>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <p><b>Data.</b> <span id="nMods2">—</span> single-configuration modules across <span id="nBrands2">—</span> brands, from <a href="https://github.com/emboparts/emboparts-specs">emboparts-specs</a> — catalogue values, not batch-tested. <span id="nExcluded">—</span> rows publish a ratio range without a per-ratio torque figure and are not used. Data &copy; <a href="https://emboparts.com">EmboParts</a>, CC BY 4.0; code MIT.</p>
+  <p><b>Model.</b> Rigid links with reach split 0.08 / 0.20 / 0.18 / 0.08 / 0.05 / 0.03 / 0.01, uniform acceleration, structure mass as a ratio of module mass, lower torque factors on roll axes. Pass requires rated torque to cover demand and start-stop peak to reach at least 1.3&times; it. No collision, thermal, backlash, lifetime or control-bandwidth check — this shortlists candidates, it does not certify a design.</p>
+  <p><b>Full evaluation.</b> Whole-arm assessment, tipping stability, battery life and other checks are outside this tool — contact <a href="mailto:sales@emboparts.com">sales@emboparts.com</a>.</p>
+</div>
+</div>
+
+<footer><div class="wrap">
+  Open-source screening tool · Data <a href="https://github.com/emboparts/emboparts-specs">CC BY 4.0</a> · Code <a href="https://github.com/emboparts/joint-module-selector">MIT</a> · Published by <a href="https://emboparts.com">EmboParts</a> · Interactive version: <a href="https://emboparts.com/joint-modules/selector/">emboparts.com/joint-modules/selector</a>
+</div></footer>
+
+<script>
+/*__DATA__*/
+const byId = id => MODULES.find(m => m.id === id);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const state = {preset:'p1', sel:[], gear:'any', sensor:'any', brake:'any', brand:''};
+const LABEL = {ok:'Pass', tight:'Tight', margin:'Over rated', fail:'Fails'};
+
+function eligible(m){
+  if (state.gear!=='any' && m.gear!==state.gear) return false;
+  if (state.sensor==='required' && m.fc!=='std' && m.fc!=='opt') return false;
+  if (state.sensor==='none' && m.fc==='std') return false;
+  if (state.brake==='required' && m.brake!=='std' && m.brake!=='opt') return false;
+  if (state.brake==='none' && m.brake==='std') return false;
+  if (state.brand && m.brand!==state.brand) return false;
+  return true;
+}
+const pool = () => MODULES.filter(eligible);
+function inputs(){
+  const g = id => parseFloat($(id).value)||0;
+  return {payload:g('payload'),reach:Math.max(0.1,g('reach')),speed:g('speed'),accel:g('accel'),
+    sf:Math.max(1,g('sf')),posture:Math.min(90,Math.max(0,g('posture'))),structK:g('structK'),
+    dof:Math.min(7,Math.max(2,Math.round(g('dof'))))};
+}
+function links(inp){const s=BL.reduce((a,b)=>a+b,0);return BL.map(x=>x*inp.reach/s);}
+function evaluate(inp, selArg){
+  const sel=selArg||state.sel, L=links(inp), n=inp.dof, sinT=Math.sin(inp.posture*Math.PI/180);
+  let modules=0, arm=0; const rows=[];
+  for(let j=0;j<n;j++){
+    const m=byId(sel[j])||MODULES[0]; modules+=m.weight; arm+=m.weight*(1+inp.structK);
+    let tg=0,td=0;
+    for(let k=j+1;k<n;k++){const mk=(byId(sel[k])||MODULES[0]).weight*(1+inp.structK),d=L.slice(j,k).reduce((a,b)=>a+b,0);tg+=mk*9.81*d*sinT*DEFS[j].f;td+=mk*inp.accel*d*DEFS[j].f;}
+    const dp=Math.max(L.slice(j,n).reduce((a,b)=>a+b,0),0.12);
+    tg+=inp.payload*9.81*dp*sinT*DEFS[j].f; td+=inp.payload*inp.accel*dp*DEFS[j].f;
+    const tau=tg+td, need=tau*inp.sf, mr=need>0?m.rated/need:99;
+    let rpm=inp.speed/Math.max(dp,0.12)*60/(2*Math.PI);
+    if(DEFS[j].type==='roll'&&DEFS[j].f<0.5) rpm*=0.5;
+    let status='ok'; if(m.peak<need*1.3||mr<0.7)status='fail'; else if(mr<1)status='margin'; else if(mr<1.5)status='tight';
+    rows.push({j,m,tau,need,mr,rpm,status,dp});
+  }
+  return {rows,modules,arm};
+}
+function prefFamily(){const c={};state.sel.forEach(id=>{const m=byId(id);if(!m||!eligible(m))return;const k=m.brand+'|'+m.series;c[k]=(c[k]||0)+1;});let best='',n=0;for(const k in c)if(c[k]>n){n=c[k];best=k;}if(!best)return{brand:'',series:''};const i=best.indexOf('|');return{brand:best.slice(0,i),series:best.slice(i+1)};}
+function lightestPref(P){const pf=prefFamily();const inFam=P.filter(m=>m.brand===pf.brand&&m.series===pf.series);const src=inFam.length?inFam:P;return src.reduce((a,b)=>b.weight<a.weight?b:a);}
+function familyRank(m,pref){return(m.brand===pref.brand&&m.series===pref.series)?0:1;}
+function candidates(row,inp,cur,cap){const need=row.tau*inp.sf*1.15,sc=state.brand;const pref={brand:cur.brand,series:cur.series};
+  return pool().filter(m=>m.id!==cur.id&&(!sc||m.brand===sc)&&m.rated>=need&&m.peak>=need*1.3&&(!cap||m.weight<=cur.weight*2.6))
+    .sort((a,b)=>familyRank(a,pref)-familyRank(b,pref)||a.weight-b.weight||b.rated-a.rated).slice(0,5);}
+function strongest(row,inp){const P=pool();if(!P.length)return null;const need=row.tau*inp.sf;
+  if(need<=0)return P.reduce((a,b)=>b.rated>a.rated?b:a);
+  return P.reduce((a,b)=>Math.min(b.rated/need,b.peak/(need*1.3))>Math.min(a.rated/need,a.peak/(need*1.3))?b:a);}
+function fitPool(){const P=pool();if(!P.length)return 0;const light=lightestPref(P);let fit=0;
+  for(let i=0;i<7;i++){const m=byId(state.sel[i]);if(!m||!eligible(m)){state.sel[i]=light.id;fit++;}}
+  for(let pass=0;pass<30;pass++){const inp=inputs(),res=evaluate(inp);const bad=res.rows.filter(r=>r.status==='fail'||r.status==='margin').sort((a,b)=>a.mr-b.mr);if(!bad.length)break;
+    const c=candidates(bad[0],inp,bad[0].m,false);if(c.length){state.sel[bad[0].j]=c[0].id;fit++;continue;}
+    const f=strongest(bad[0],inp);if(!f||f.id===state.sel[bad[0].j])break;state.sel[bad[0].j]=f.id;fit++;}
+  return fit;}
+function bar(mr){const w=Math.max(0,Math.min(100,mr/2*100));const c=mr>=1.5?'#2e9e5b':mr>=1?'#d99a00':'#e0443a';return '<div class="bar"><i style="width:'+w+'%;background:'+c+'"></i></div>';}
+function moduleLink(m){return m.href?'<a class="mlink" href="'+m.href+'" target="_blank" rel="noopener">'+esc(m.label)+'</a>':esc(m.label);}
+function renderCfg(){
+  const inp=inputs(),P=pool(),groups={};P.forEach(m=>{(groups[m.brand]=groups[m.brand]||[]).push(m);});
+  const brands=Object.keys(groups).sort();
+  if(!P.length){$('cfgBody').innerHTML='<tr><td colspan="4" class="spec">No module meets the constraints set in step 1.</td></tr>';$('libInfo').textContent='';return;}
+  let html='';
+  for(let i=0;i<inp.dof;i++){const d=DEFS[i],cur=byId(state.sel[i])||P[0],sel=cur.id;
+    const opts=brands.map(b=>'<optgroup label="'+esc(b)+' ('+groups[b].length+')">'+groups[b].map(m=>'<option value="'+m.id+'"'+(m.id===sel?' selected':'')+'>'+esc(m.label)+'</option>').join('')+'</optgroup>').join('');
+    html+='<tr><td class="jid">'+d.id+'<span class="jname">'+d.name+'</span></td><td><select data-i="'+i+'">'+opts+'</select></td><td class="spec num">'+cur.rated+' / '+cur.peak+'</td><td class="spec num">'+cur.weight.toFixed(2)+' kg</td></tr>';}
+  $('cfgBody').innerHTML=html;
+  document.querySelectorAll('#cfgBody select').forEach(s=>s.addEventListener('change',e=>{state.sel[+e.target.dataset.i]=+e.target.value;state.preset='custom';compute();}));
+  $('libInfo').textContent='Library: '+MODULES.length+' configurations, '+P.length+' eligible under the current constraints.';
+}
+function renderShortfalls(res,inp){
+  const bad=res.rows.filter(r=>r.status==='fail'||r.status==='margin'||r.status==='tight');
+  if(!bad.length){$('shortfalls').innerHTML='<div class="allok">Every axis passes with at least 1.5&times; rated margin at this duty. Nothing to swap.</div>';return;}
+  $('shortfalls').innerHTML=bad.map(r=>{const c=candidates(r,inp,r.m,true),warn=r.status==='tight';
+    return '<div class="short'+(warn?' warn':'')+'"><div class="top"><div><div class="t">'+DEFS[r.j].id+' '+DEFS[r.j].name+' &middot; <span class="pill '+r.status+'">'+LABEL[r.status]+'</span></div>'
+      +'<div class="d">'+r.need.toFixed(1)+' N&middot;m required vs '+r.m.rated+' N&middot;m rated ('+r.mr.toFixed(2)+'&times;) &mdash; '+esc(r.m.brand)+' '+esc(r.m.label)+'</div></div><button data-opt="'+r.j+'">Options</button></div>'
+      +'<div class="cands" id="cands-'+r.j+'">'+(c.length?c.map(m=>'<div class="cand"><span class="m">'+esc(m.brand)+' &middot; '+esc(m.label)+' &middot; '+m.rated+' / '+m.peak+' N&middot;m</span><span class="spec num">'+m.weight.toFixed(2)+' kg</span><button data-set="'+r.j+'" data-id="'+m.id+'">Use</button></div>').join('')
+      :'<span class="spec">No module passes at this duty inside the current constraints.</span>')+'</div></div>';}).join('');
+  document.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{$('cands-'+b.dataset.opt).classList.toggle('open');});
+  document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{state.sel[+b.dataset.set]=+b.dataset.id;state.preset='custom';renderCfg();compute();});
+}
+function compute(){
+  const inp=inputs(),res=evaluate(inp);
+  $('kMass').textContent=res.arm.toFixed(2)+' kg';
+  $('kMassL').textContent='Arm mass incl. structure (modules '+res.modules.toFixed(2)+' kg)';
+  $('kWorst').textContent=Math.min.apply(null,res.rows.map(r=>r.mr)).toFixed(2)+' \u00d7';
+  const nf=res.rows.filter(r=>r.status==='fail').length,nm=res.rows.filter(r=>r.status==='margin').length,nt=res.rows.filter(r=>r.status==='tight').length;
+  $('kStat').innerHTML=nf?'<span class="pill fail">'+nf+' '+(nf>1?'axes fail':'axis fails')+'</span>':nm?'<span class="pill margin">'+nm+' over rated</span>':nt?'<span class="pill ok">Pass</span> <span class="spec">'+nt+' tight</span>':'<span class="pill ok">All axes pass</span>';
+  $('resBody').innerHTML=res.rows.map(r=>{const ref=r.m.ratio?(2000/r.m.ratio):null;
+    return '<tr><td class="jid">'+DEFS[r.j].id+'<span class="jname">'+DEFS[r.j].name+'</span></td><td>'+moduleLink(r.m)+'<span class="spec wrap">'+esc(r.m.brand)+(r.m.ratio?' &middot; '+r.m.ratio+':1':'')+'</span></td><td class="num">'+r.need.toFixed(1)+' N&middot;m<span class="spec wrap">'+r.rpm.toFixed(0)+' rpm'+(ref?' &middot; ref '+ref.toFixed(0):'')+'</span></td><td class="num">'+r.mr.toFixed(2)+'&times;'+bar(r.mr)+'</td><td><span class="pill '+r.status+'">'+LABEL[r.status]+'</span></td></tr>';}).join('');
+  $('speedNote').textContent='Speed is shown for reference: catalogues rate torque at 2000 rpm input, and most brands publish no output-speed limit, so no axis is failed on speed.';
+  renderShortfalls(res,inp);
+}
+function optimize(){const inp0=inputs(),before=evaluate(inp0);let changed=0;
+  for(let pass=0;pass<10;pass++){const inp=inputs(),res=evaluate(inp);const bad=res.rows.filter(r=>r.status==='fail'||r.status==='margin').sort((a,b)=>a.mr-b.mr);if(!bad.length)break;const c=candidates(bad[0],inp,bad[0].m,false);if(!c.length)break;state.sel[bad[0].j]=c[0].id;changed++;}
+  renderCfg();const after=evaluate(inputs());compute();
+  $('diff').textContent=changed?'Swapped '+changed+' '+(changed>1?'axes':'axis')+'. Arm mass '+before.arm.toFixed(2)+' \u2192 '+after.arm.toFixed(2)+' kg; upstream axes were recomputed.':'Nothing needed changing: no axis is failing or over rated, or no eligible module is lighter and passes.';}
+function loadPreset(p){state.preset=p.key;['payload','reach','speed','accel','sf','posture','structK','dof'].forEach(k=>{$(k).value=p.duty[k];});state.sel=p.sel.slice();
+  document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.p===p.key));$('brand').value='';state.brand='';
+  if(pool().length)fitPool();renderCfg();compute();}
+
+$('nMods').textContent=MODULES.length;$('nMods2').textContent=MODULES.length;$('nBrands').textContent=new Set(MODULES.map(m=>m.brand)).size;$('nBrands2').textContent=new Set(MODULES.map(m=>m.brand)).size;$('nExcluded').textContent=META.excluded;
+$('brand').innerHTML='<option value="">All brands</option>'+[...new Set(MODULES.map(m=>m.brand))].sort().map(b=>'<option value="'+esc(b)+'">'+esc(b)+'</option>').join('');
+$('presets').innerHTML=PRESETS.map(p=>'<button class="chip" data-p="'+p.key+'">'+esc(p.label)+'</button>').join('');
+document.querySelectorAll('#presets [data-p]').forEach(b=>b.onclick=()=>loadPreset(PRESETS.find(p=>p.key===b.dataset.p)));
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{state[b.parentNode.dataset.k]=b.dataset.v;document.querySelectorAll('.chips[data-k="'+b.parentNode.dataset.k+'"] button').forEach(x=>x.classList.toggle('on',x===b));state.preset='custom';fitPool();renderCfg();compute();});
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{state.preset='custom';if(state.sel.length<inputs().dof){const P=pool(),light=P.length?lightestPref(P):MODULES[0];state.sel=state.sel.concat(Array.from({length:inputs().dof-state.sel.length},()=>light.id));}renderCfg();compute();}));
+$('brand').onchange=e=>{state.brand=e.target.value;state.preset='custom';fitPool();renderCfg();compute();};
+$('optBtn').onclick=optimize;$('resetBtn').onclick=()=>loadPreset(PRESETS.find(p=>p.key===state.preset)||PRESETS[0]);
+loadPreset(PRESETS[0]);
+</script>
+</body>
+</html>
